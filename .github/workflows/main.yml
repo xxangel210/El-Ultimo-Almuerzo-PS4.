@@ -5,7 +5,7 @@ on:
 
 jobs:
   preparar:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
@@ -35,7 +35,8 @@ jobs:
       - name: Gerar PKG de teste
         env:
           DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
-        run: |
+        run: curl -fLO https://security.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
+          sudo dpkg -i libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb
           export OO_PS4_TOOLCHAIN="$HOME/ps4sdk/OpenOrbis/PS4Toolchain"
           cd "$OO_PS4_TOOLCHAIN/samples/hello_world"
           make
