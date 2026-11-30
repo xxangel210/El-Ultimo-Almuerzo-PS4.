@@ -10,14 +10,26 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Preparar OpenOrbis
+      - name: Baixar OpenOrbis
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$HOME/ps4sdk"
-          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/v0.5.4.tar.gz -o sdk.tar.gz
-          tar -xzf sdk.tar.gz -C "$HOME/ps4sdk"
+          gh release download v0.5.4 \
+            --repo OpenOrbis/OpenOrbis-PS4-Toolchain \
+            --pattern "*.tar.gz" \
+            --dir "$HOME/ps4sdk"
+
+      - name: Extrair SDK
+        run: |
+          cd "$HOME/ps4sdk"
+          for arquivo in *.tar.gz; do
+            tar -xzf "$arquivo"
+          done
 
       - name: Verificar SDK
         run: |
-          find "$HOME/ps4sdk" -name create-fself
-          echo "SDK extraido"
+          ferramenta=$(find "$HOME/ps4sdk" -name create-fself -type f -print -quit)
+          test -n "$ferramenta"
+          echo "OpenOrbis encontrado: $ferramenta"
           
