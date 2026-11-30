@@ -1,18 +1,23 @@
-name: Teste PS4
+name: PS4 Nativo
 
 on:
   workflow_dispatch:
 
 jobs:
-  teste:
+  preparar:
     runs-on: ubuntu-latest
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Verificar jogo
+      - name: Preparar OpenOrbis
         run: |
-          test -s El_Ultimo_Almuerzo_v50.html
-          echo "Arquivo do jogo encontrado!"
-          ls -lh
+          mkdir -p "$HOME/ps4sdk"
+          curl -fL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/v0.5.4.tar.gz -o sdk.tar.gz
+          tar -xzf sdk.tar.gz -C "$HOME/ps4sdk"
+
+      - name: Verificar SDK
+        run: |
+          find "$HOME/ps4sdk" -name create-fself
+          echo "SDK extraido"
           
