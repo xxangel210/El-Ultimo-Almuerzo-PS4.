@@ -48,3 +48,17 @@ jobs:
           path: /home/runner/ps4sdk/OpenOrbis/PS4Toolchain/samples/hello_world/eboot.bin
           if-no-files-found: error
           
+      - name: Gerar PKG de teste
+        run: |
+          export OO_PS4_TOOLCHAIN="$HOME/ps4sdk/OpenOrbis/PS4Toolchain"
+          cd "$OO_PS4_TOOLCHAIN/samples/hello_world"
+          make
+          find . -name "*.pkg"
+
+      - name: Salvar PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS4-PKG
+          path: /home/runner/ps4sdk/**/*.pkg
+          if-no-files-found: error
+          
