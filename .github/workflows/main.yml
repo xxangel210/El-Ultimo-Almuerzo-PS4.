@@ -27,33 +27,24 @@ jobs:
             tar -xzf "$arquivo"
           done
 
-      - name: Verificar SDK
+      - name: Instalar ferramentas
         run: |
-          ferramenta=$(find "$HOME/ps4sdk" -name create-fself -type f -print -quit)
-          test -n "$ferramenta"
-          echo "OpenOrbis encontrado: $ferramenta"
-          
-      - name: Compilar teste PS4
-        run: |
-          export OO_PS4_TOOLCHAIN="$HOME/ps4sdk/OpenOrbis/PS4Toolchain"
           sudo apt-get update
           sudo apt-get install -y clang lld make
-          cd "$OO_PS4_TOOLCHAIN/samples/hello_world"
-          make eboot.bin
 
-      - name: Salvar executavel
-        uses: actions/upload-artifact@v4
-        with:
-          name: PS4-Teste
-          path: /home/runner/ps4sdk/OpenOrbis/PS4Toolchain/samples/hello_world/eboot.bin
-          if-no-files-found: error
-
-                - name: Gerar PKG de teste
+      - name: Gerar PKG de teste
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1"
         run: |
-          export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
           export OO_PS4_TOOLCHAIN="$HOME/ps4sdk/OpenOrbis/PS4Toolchain"
           cd "$OO_PS4_TOOLCHAIN/samples/hello_world"
           make
           find . -name "*.pkg"
-          
+
+      - name: Salvar PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS4-PKG
+          path: /home/runner/ps4sdk/**/*.pkg
+          if-no-files-found: error
           
